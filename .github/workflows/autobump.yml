@@ -1,0 +1,66 @@
+# Checks every package in this tap against upstream (livecheck) once a day
+# and commits version/sha bumps straight to main.
+# Formulae are built and tested before their bump is committed.
+# A package that fails to bump is reverted and reported; the others still go through.
+name: autobump
+
+on:
+  schedule:
+    - cron: "35 5 * * *" # daily, 05:35 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+
+jobs:
+  autobump:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@848c272c7bfe984a197bd4d16383f4c106ec61e6 # 2026.09.21.1
+
+      - name: Set up git
+        uses: Homebrew/actions/git-user-config@848c272c7bfe984a197bd4d16383f4c106ec61e6 # 2026.09.21.1
+
+      - name: Bump outdated packages
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAP: ${{ steps.set-up-homebrew.outputs.tap-name }}
+          TAP_PATH: ${{ steps.set-up-homebrew.outputs.repository-path }}
+        run: |
+          # developer mode turns cask deprecation warnings (postflight, verified:) into errors
+          unset HOMEBREW_DEVELOPER
+          bump() { # kind name version
+            if [[ "$1" == formula ]]; then
+              brew bump-formula-pr --write-only --version="$3" "$TAP/$2" &&
+                brew install --build-from-source "$TAP/$2" &&
+                brew test "$TAP/$2"
+            else
+              # --no-style: `brew style` rejects the legacy postflight stanzas in the existing casks
+              brew bump-cask-pr --write-only --no-style --version="$3" "$TAP/$2"
+            fi
+          }
+
+          brew livecheck --tap "$TAP" --newer-only --json --quiet > outdated.json
+          failed=()
+          while read -r kind name version; do
+            if bump "$kind" "$name" "$version"; then
+              git -C "$TAP_PATH" commit -am "update $name to $version"
+            else
+              git -C "$TAP_PATH" checkout -- .
+              failed+=("$name $version")
+            fi
+          done < <(jq -r '.[] | select(.version.outdated) | "\(if .formula then "formula" else "cask" end) \(.formula // .cask) \(.version.latest)"' outdated.json)
+
+          git -C "$TAP_PATH" push
+          if ((${#failed[@]})); then
+            echo "::error::could not bump: ${failed[*]} (URL pattern probably changed upstream)"
+            exit 1
+          fi

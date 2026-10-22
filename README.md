@@ -11,7 +11,7 @@ brew install --cask squirreldisk
 
 ## Formulae
 
-- 
+- [kamal](https://kamal-deploy.org)
 
 ## Casks
 

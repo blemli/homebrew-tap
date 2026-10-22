@@ -1,11 +1,11 @@
-import glob, re
+import glob, os, re
 
 readme = open("README.md").read()
-for section in ["Casks", "Formulae"]:
+for section, folder in [("Casks", "Casks"), ("Formulae", "Formula")]:
     programs = []
-    for f in sorted(glob.glob(f"{section}*/*.rb")):
+    for f in sorted(glob.glob(f"{folder}/*.rb")):
         rb = open(f).read()
-        names = re.findall(r'name\s+"(.+?)"', rb)
+        names = re.findall(r'name\s+"(.+?)"', rb) or [os.path.basename(f)[:-3]]  # formulae have no name stanza
         homepages = re.findall(r'homepage\s+"(.+?)"', rb)
         if names and homepages:
             programs.append(f"- [{names[0]}]({homepages[0]})")
