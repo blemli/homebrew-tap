@@ -116,10 +116,11 @@ jobs:
 
       - name: Apply and push
         run: |
-          base=$(git rev-parse HEAD)
-          git am "$RUNNER_TEMP"/patches/*.patch
-
           # The patches come from the job that built upstream code, so they are untrusted:
-          # only plain version bumps get pushed. The checker itself comes from this checkout.
-          python3 .github/check-bump.py "$base"
+          # only plain version bumps get pushed. The checker is copied out first, because
+          # a patch could rewrite it in the checkout; -I keeps the checkout off sys.path.
+          base=$(git rev-parse HEAD)
+          cp .github/check-bump.py "$RUNNER_TEMP/check-bump.py"
+          git am "$RUNNER_TEMP"/patches/*.patch
+          python3 -I "$RUNNER_TEMP/check-bump.py" "$base"
           git push
