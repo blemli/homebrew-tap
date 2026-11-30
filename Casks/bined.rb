@@ -1,6 +1,6 @@
 cask "bined" do
-  version "0.2.4"
-  sha256 "909b64407ddd6a884d9f6e8e8634be291d7e5ddfe6c94363f1e6ccd3c1f7fb83"
+  version "0.2.5"
+  sha256 "580a20383d4e7aa9a2504a89bbf3d81a89eedce19a3d7f1ef44a76e0bf04ad69"
   url "https://bined.exbin.org/download/?f=bined-#{version}.dmg"
   name "bined"
   desc "Free and open source binary/hex viewer/editor"
@@ -15,7 +15,7 @@ cask "bined" do
   # zap trash: "" #todo: add zap trash
   postflight do #avoid quarantine: disqualifies for core tap
     system_command "/usr/bin/xattr",
-      args: ["-rd", "com.apple.quarantine", "/Applications/SquirrelDisk.app"],
+      args: ["-rd", "com.apple.quarantine", "#{appdir}/BinEd.app"],
       sudo: false
   end
 end

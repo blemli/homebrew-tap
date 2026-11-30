@@ -16,6 +16,8 @@ brew install --cask squirreldisk
 ## Casks
 
 - [bined](https://bined.exbin.org/)
+- [Capture One](https://www.captureone.com/)
 - [Googly Eyes](https://sindresorhus.com/googly-eyes)
+- [Imago](https://sindresorhus.com/imago)
 - [Ope](https://github.com/blemli/ope)
-- [squirreldisk](https://www.squirreldisk.com)
+- [squirreldisk](https://www.squirreldisk.com/)
