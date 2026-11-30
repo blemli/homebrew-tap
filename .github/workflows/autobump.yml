@@ -119,18 +119,7 @@ jobs:
           base=$(git rev-parse HEAD)
           git am "$RUNNER_TEMP"/patches/*.patch
 
-          # The patches come from the job that built upstream code, so they are untrusted.
-          # Only plain bumps get pushed: existing package files, version/sha256 lines, and
-          # url lines that differ from the old one in nothing but digits.
-          bad=$(git diff --name-status "$base" HEAD | grep -vE '^M[[:space:]](Casks|Formula)/[a-z0-9@._+-]+\.rb$' || true)
-          bad+=$(git diff --summary "$base" HEAD)
-          lines=$(git diff -U0 "$base" HEAD | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' || true)
-          bad+=$(grep -vE '^[+-]  (version "[0-9][0-9A-Za-z.,_+-]*"|sha256 "[0-9a-f]{64}"|url "https://[^" ]*",?)$' <<< "$lines" || true)
-          bad+=$(grep -E '^[+]  url .*\.\.' <<< "$lines" || true)
-          urls() { grep -E "^[$1]  url " <<< "$lines" | cut -c2- | sed -E 's/[0-9]+/N/g' | sort || true; }
-          [[ "$(urls -)" == "$(urls +)" ]] || bad+="url changed beyond its version"
-          if [[ -n "$bad" ]]; then
-            echo "::error::refusing to push, the patches contain more than a version bump: $bad"
-            exit 1
-          fi
+          # The patches come from the job that built upstream code, so they are untrusted:
+          # only plain version bumps get pushed. The checker itself comes from this checkout.
+          python3 .github/check-bump.py "$base"
           git push
