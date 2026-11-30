@@ -17,7 +17,8 @@ URL = re.compile(r'  url "(https://[^" ]*)"(,?)')
 
 
 def git(*args):
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+    # decoded by hand: text=True would turn \r into \n and hide such changes from the line checks
+    return subprocess.run(["git", *args], check=True, capture_output=True).stdout.decode("utf-8")
 
 
 def newer(old, new):
