@@ -1,6 +1,6 @@
 cask "squirreldisk" do
-  version "2.6.1"
-  sha256 "13ce189cb60d1b3c7c2983c5a9618d6c9a0ea09788c8a4d050290ef59f897e0a"
+  version "2.7.0"
+  sha256 "3acf1bbf59ae9902fd1443da59fd7e2d55781891bae7df719f695468f34c4f4e"
 
   # universal (arm64 + x86_64) since 2.x, so no Rosetta needed any more
   url "https://github.com/adileo/squirreldisk/releases/download/v#{version}/SquirrelDisk-macOS.dmg",
