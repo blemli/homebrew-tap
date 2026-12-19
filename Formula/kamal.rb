@@ -1,8 +1,8 @@
 class Kamal < Formula
   desc "Deploy web apps in containers to servers running Docker with zero downtime"
   homepage "https://kamal-deploy.org"
-  url "https://rubygems.org/gems/kamal-2.12.0.gem"
-  sha256 "c51d1ab085e515470f98d0c0f043637122b5ebf76e8b610cb1fbbed0b7f9b8fa"
+  url "https://rubygems.org/gems/kamal-2.13.0.gem"
+  sha256 "8ba4c3833bfc6e19dd17d4a2fe7c02f2badfaeb32250e5fc4f4460d51821f257"
   license "MIT"
 
   livecheck do
